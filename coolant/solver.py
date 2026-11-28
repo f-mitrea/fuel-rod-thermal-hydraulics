@@ -52,7 +52,7 @@ def run_simulation(theta, u_r, u_z, dt, restart_step, nt, dr, dz, r_f, r_c, z_c,
             print(f"threading layer = {threading_layer()}, threads = {get_num_threads()}")
 
         div_u = compute_divergence_of_v(u_r, u_z, dr, dz, r_f, r_c, nr, nz)
-        print(f"iteration {n}, time = {n * dt:.3f}, Poisson iterations = {n_iter}, "
+        print(f"iteration {n}, time = {n * dt_rod:.2f} s, Poisson iterations = {n_iter}, "
               f"max div u = {np.max(np.abs(div_u)):.1e}, "
               f"mean wall heat flux = {np.mean(q_wall[1:nz + 1]):.1f} W/m^2, "
               f"max pellet temperature = {np.max(T_pellet[1:nr_pellet + 1, 1:nz + 1]):.3f} K")
