@@ -1,13 +1,15 @@
 import numpy as np
+from numba import njit, prange
 
 from rod.boundary import compute_interface_flux, apply_bc_pellet, apply_bc_clad
 
 
+@njit(parallel=True)
 def compute_rhs_rod(T, r_c, r_f, dr, dz, nr, nz, k, rho_c, q_vol):
     diffusion_r = np.zeros((nr + 2, nz + 2))
     diffusion_z = np.zeros((nr + 2, nz + 2))
 
-    for i in range(1, nr + 1):
+    for i in prange(1, nr + 1):
         for j in range(1, nz + 1):
 
             diffusion_r[i, j] = (r_f[i] * (T[i + 1, j] - T[i, j])

@@ -1,11 +1,13 @@
 import numpy as np
+from numba import njit, prange
 
 
+@njit(parallel=True)
 def build_poisson_matrix(dr, dz, r_f, r_c, nr, nz):
     n = nr * nz
     A = np.zeros((n, n))
 
-    for j in range(1, nz + 1):
+    for j in prange(1, nz + 1):
         for i in range(1, nr + 1):
 
             p = (j - 1) * nr + (i - 1)
@@ -29,10 +31,11 @@ def build_poisson_matrix(dr, dz, r_f, r_c, nr, nz):
     return A
 
 
+@njit(parallel=True)
 def build_poisson_rhs(div_v, nr, nz):
     B = np.zeros(nr * nz)
 
-    for j in range(1, nz + 1):
+    for j in prange(1, nz + 1):
         for i in range(1, nr + 1):
             p = (j - 1) * nr + (i - 1)
             B[p] = - div_v[i, j]
@@ -40,39 +43,52 @@ def build_poisson_rhs(div_v, nr, nz):
     return B
 
 
-def build_gauss_seidel_matrices(A):
-    D = np.diag(np.diag(A))
-    L = np.tril(A, -1)
-    U = np.triu(A, 1)
+@njit
+def gauss_seidel_sweep(X, A, B, nr, nz):
+    max_change = 0.0
 
-    M = D + L
-    N = U
-    M_inv = np.linalg.inv(M)
-    C_GS = - M_inv @ N
+    for j in range(1, nz + 1):
+        for i in range(1, nr + 1):
 
-    return C_GS, M_inv
+            p = (j - 1) * nr + (i - 1)
+
+            sum_neighbours = 0.0
+            if i < nr:
+                sum_neighbours += A[p, p + 1] * X[p + 1]
+            if i > 1:
+                sum_neighbours += A[p, p - 1] * X[p - 1]
+            if j < nz:
+                sum_neighbours += A[p, p + nr] * X[p + nr]
+            if j > 1:
+                sum_neighbours += A[p, p - nr] * X[p - nr]
+
+            X_new = (B[p] - sum_neighbours) / A[p, p]
+            max_change = max(max_change, abs(X_new - X[p]))
+            X[p] = X_new
+
+    return X, max_change
 
 
-def solve_poisson_gauss_seidel(X, div_v, C_GS, M_inv, nr, nz, tol, max_iter):
+@njit
+def solve_poisson_gauss_seidel(X, div_v, A, nr, nz, tol, max_iter):
     B = build_poisson_rhs(div_v, nr, nz)
-    Q_GS = M_inv @ B
+    X = X.copy()
+    k = 0
 
     for k in range(1, max_iter + 1):
-        X_new = C_GS @ X + Q_GS
+        X, max_change = gauss_seidel_sweep(X, A, B, nr, nz)
 
-        if np.max(np.abs(X_new - X)) < tol:
-            X = X_new
+        if max_change < tol:
             break
-
-        X = X_new
 
     return X, k
 
 
+@njit(parallel=True)
 def vector_to_phi(X, nr, nz):
     phi = np.zeros((nr + 2, nz + 2))
 
-    for j in range(1, nz + 1):
+    for j in prange(1, nz + 1):
         for i in range(1, nr + 1):
             p = (j - 1) * nr + (i - 1)
             phi[i, j] = X[p]

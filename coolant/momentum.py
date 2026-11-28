@@ -1,8 +1,10 @@
 import numpy as np
+from numba import njit, prange
 
 from coolant.boundary import apply_bc_velocity
 
 
+@njit(parallel=True)
 def compute_rhs_v_r(v_r, v_z, dr, dz, r_f, r_c, nr, nz, Re):
     convection_r = np.zeros((nr + 2, nz + 2))
     convection_z = np.zeros((nr + 2, nz + 2))
@@ -11,7 +13,7 @@ def compute_rhs_v_r(v_r, v_z, dr, dz, r_f, r_c, nr, nz, Re):
     diffusion_cyl = np.zeros((nr + 2, nz + 2))
     coeff = 1 / Re
 
-    for i in range(1, nr):
+    for i in prange(1, nr):
         for j in range(1, nz + 1):
 
             convection_r[i, j] = (r_c[i + 1] * ((v_r[i, j] + v_r[i + 1, j]) / 2)**2
@@ -29,6 +31,7 @@ def compute_rhs_v_r(v_r, v_z, dr, dz, r_f, r_c, nr, nz, Re):
     return rhs_r
 
 
+@njit(parallel=True)
 def compute_rhs_v_z(v_r, v_z, theta, dr, dz, r_f, r_c, nr, nz, Re, Gr):
     convection_r = np.zeros((nr + 2, nz + 2))
     convection_z = np.zeros((nr + 2, nz + 2))
@@ -38,7 +41,7 @@ def compute_rhs_v_z(v_r, v_z, theta, dr, dz, r_f, r_c, nr, nz, Re, Gr):
     coeff = 1 / Re
     coeff_forcing = Gr / Re**2
 
-    for i in range(1, nr + 1):
+    for i in prange(1, nr + 1):
         for j in range(1, nz):
 
             convection_r[i, j] = (r_f[i] * (v_r[i, j] + v_r[i, j + 1]) / 2 * (v_z[i, j] + v_z[i + 1, j]) / 2

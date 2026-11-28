@@ -1,8 +1,10 @@
 import numpy as np
+from numba import njit, prange
 
 from coolant.boundary import apply_bc_theta
 
 
+@njit(parallel=True)
 def compute_rhs_theta(theta, u_r, u_z, dr, dz, r_f, r_c, nr, nz, Re, Pr):
     convection_r = np.zeros((nr + 2, nz + 2))
     convection_z = np.zeros((nr + 2, nz + 2))
@@ -10,7 +12,7 @@ def compute_rhs_theta(theta, u_r, u_z, dr, dz, r_f, r_c, nr, nz, Re, Pr):
     diffusion_z = np.zeros((nr + 2, nz + 2))
     coeff = 1 / (Re * Pr)
 
-    for i in range(1, nr + 1):
+    for i in prange(1, nr + 1):
         for j in range(1, nz + 1):
 
             convection_r[i, j] = (r_f[i] * (theta[i + 1, j] + theta[i, j]) / 2 * u_r[i, j]
