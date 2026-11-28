@@ -29,10 +29,10 @@ nu = 7.0e-7
 alpha = 1.0e-6
 
 # numeric_data
-nr, nz = 32, 8
+nr, nz = 32, 32
 nr_pellet = 20
 nr_clad = 3
-dt = 0.005
+dt = 0.0025
 restart_step = 0
 nt = 30000
 tol = 1.0e-12
