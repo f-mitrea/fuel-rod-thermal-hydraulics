@@ -2,7 +2,7 @@
 
 A Python solver for a nuclear fuel rod cooled by natural convection. The rod (UO₂ pellet and cladding) and the surrounding coolant are modelled in two dimensions, axisymmetric in (r, z), and advanced in time together. They exchange temperature and heat flux at every time step.
 
-*Applied physics project, carried out under the supervision of my Fluid Dynamics professor (October–November 2026).*
+*Fluid dynamics project (3 ECTS) at DIAEE, Sapienza University of Rome, under the supervision of my Fluid Dynamics lecturer (October 2026 – present).*
 
 ## Highlights
 
